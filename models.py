@@ -1,4 +1,5 @@
 class Photo:
+    """Фото: файл, өлшемі және авторы."""
     def __init__(self, file, size_kb, author):
         if not file:
             raise ValueError("file бос болмауы керек")
