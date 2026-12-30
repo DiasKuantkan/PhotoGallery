@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Фото галерея</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #eef3f8; }
+  header { background: #1f4e79; color: white; padding: 20px; text-align: center; }
+  main { max-width: 900px; margin: 20px auto; padding: 0 16px; }
+  input, button { padding: 8px; margin: 4px 0; border: 1px solid #1f4e79; border-radius: 6px; }
+  button { background: #1f4e79; color: white; cursor: pointer; }
+  #error { color: #b00020; font-weight: bold; }
+  #gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-top: 16px; }
+  figure { margin: 0; background: white; border-radius: 10px; overflow: hidden; border: 1px solid #ccd6e0; }
+  figure img { width: 100%; height: 160px; object-fit: cover; display: block; }
+  figcaption { padding: 10px; font-size: 14px; }
+  .large { color: #b36b00; font-weight: bold; }
+</style>
+</head>
+<body>
+<header><h1>Фото галерея</h1></header>
+<main>
+  <form id="form">
+    <input id="file" type="file" accept="image/*" required>
+    <input id="author" placeholder="Автор" required>
+    <button>Қосу</button>
+  </form>
+  <p id="error"></p>
+  <div id="gallery"></div>
+</main>
+<script>
+  const MAX_SIZE_KB = 3072;
+
+  class Photo {
+    constructor(file, sizeKb, author) {
+      if (!file) throw new Error("file бос болмауы керек");
+      this.file = file;
+      this.sizeKb = sizeKb;
+      this.author = author;
+    }
+    isLarge() { return this.sizeKb > 2048; }
+  }
+
+  document.getElementById("form").addEventListener("submit", e => {
+    e.preventDefault();
+    const image = document.getElementById("file").files[0];
+    const author = document.getElementById("author").value.trim();
+    const error = document.getElementById("error");
+    error.textContent = "";
+    if (!image || !author) return;
+    const sizeKb = Math.ceil(image.size / 1024);
+    if (sizeKb > MAX_SIZE_KB) {
+      error.textContent = `Файл тым үлкен: ${sizeKb} КБ (ең көбі ${MAX_SIZE_KB} КБ)`;
+      return;
+    }
+    const photo = new Photo(image.name, sizeKb, author);
+
+    const card = document.createElement("figure");
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(image);
+    img.alt = photo.file;
+    const text = document.createElement("figcaption");
+    text.textContent = `${photo.file} (${photo.sizeKb} КБ), ${photo.author}`;
+    if (photo.isLarge()) {
+      const mark = document.createElement("div");
+      mark.className = "large";
+      mark.textContent = "Үлкен файл";
+      text.append(mark);
+    }
+    card.append(img, text);
+    document.getElementById("gallery").append(card);
+    e.target.reset();
+  });
+</script>
+</body>
+</html>
